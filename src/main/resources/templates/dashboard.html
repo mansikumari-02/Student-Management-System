@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard — Student Management System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="logo-text">
+                <span class="logo-title">SMS</span>
+                <span class="logo-subtitle">Admin Panel</span>
+            </div>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+            <a th:href="@{/dashboard}"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a>
+        </li>
+        <li th:classappend="${activePage == 'students'} ? 'active' : ''">
+            <a th:href="@{/students}"><i class="bi bi-people-fill"></i><span>Students</span></a>
+        </li>
+        <li th:classappend="${activePage == 'attendance'} ? 'active' : ''">
+            <a th:href="@{/attendance}"><i class="bi bi-calendar-check-fill"></i><span>Attendance</span></a>
+        </li>
+        <li th:classappend="${activePage == 'marks'} ? 'active' : ''">
+            <a th:href="@{/marks}"><i class="bi bi-bar-chart-fill"></i><span>Marks</span></a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="admin-details">
+                <span class="admin-name" sec:authentication="name">Admin</span>
+                <span class="admin-role">Administrator</span>
+            </div>
+        </div>
+        <a th:href="@{/logout}" class="logout-btn" onclick="return confirm('Logout?')">
+            <i class="bi bi-box-arrow-right"></i>
+        </a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-wrapper">
+    <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+        <div class="topbar-right">
+            <span class="text-muted small">Dashboard Overview</span>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <div class="container-fluid px-4 py-4">
+
+            <!-- Page Header -->
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="bi bi-grid-fill me-2"></i>Dashboard
+                </h1>
+                <p class="page-subtitle">Welcome to the Student Management System Admin Panel</p>
+            </div>
+
+            <!-- Stats Cards Row -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card stat-card--blue">
+                        <div class="stat-card-icon"><i class="bi bi-people-fill"></i></div>
+                        <div class="stat-card-content">
+                            <div class="stat-value" th:text="${stats.totalStudents}">0</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card stat-card--green">
+                        <div class="stat-card-icon"><i class="bi bi-person-check-fill"></i></div>
+                        <div class="stat-card-content">
+                            <div class="stat-value" th:text="${stats.activeStudents}">0</div>
+                            <div class="stat-label">Active Students</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card stat-card--orange">
+                        <div class="stat-card-icon"><i class="bi bi-calendar-check-fill"></i></div>
+                        <div class="stat-card-content">
+                            <div class="stat-value" th:text="${stats.presentToday}">0</div>
+                            <div class="stat-label">Present Today</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card stat-card--purple">
+                        <div class="stat-card-icon"><i class="bi bi-bar-chart-fill"></i></div>
+                        <div class="stat-card-content">
+                            <div class="stat-value" th:text="${stats.totalMarksRecords}">0</div>
+                            <div class="stat-label">Marks Records</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end stats row -->
+
+            <!-- Quick Actions -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="card-panel">
+                        <h5 class="panel-title">
+                            <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+                        </h5>
+                        <div class="quick-actions">
+                            <a th:href="@{/students/new}" class="quick-action-btn btn-blue">
+                                <i class="bi bi-person-plus-fill"></i>
+                                <span>Add Student</span>
+                            </a>
+                            <a th:href="@{/attendance/mark}" class="quick-action-btn btn-green">
+                                <i class="bi bi-calendar-plus-fill"></i>
+                                <span>Mark Attendance</span>
+                            </a>
+                            <a th:href="@{/marks/add}" class="quick-action-btn btn-orange">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                <span>Add Marks</span>
+                            </a>
+                            <a th:href="@{/students}" class="quick-action-btn btn-purple">
+                                <i class="bi bi-list-ul"></i>
+                                <span>View All Students</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Row -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card-panel h-100">
+                        <h5 class="panel-title">
+                            <i class="bi bi-info-circle-fill me-2"></i>System Summary
+                        </h5>
+                        <table class="table table-borderless summary-table">
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-people text-primary me-2"></i>Total Students</td>
+                                    <td><span class="badge bg-primary" th:text="${stats.totalStudents}">0</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-person-check text-success me-2"></i>Active Students</td>
+                                    <td><span class="badge bg-success" th:text="${stats.activeStudents}">0</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-calendar-x text-warning me-2"></i>Absent Today</td>
+                                    <td><span class="badge bg-warning text-dark" th:text="${stats.absentToday}">0</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-calendar2-check text-info me-2"></i>Attendance Records</td>
+                                    <td><span class="badge bg-info" th:text="${stats.totalAttendanceRecords}">0</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-bar-chart text-purple me-2"></i>Marks Records</td>
+                                    <td><span class="badge bg-secondary" th:text="${stats.totalMarksRecords}">0</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card-panel h-100">
+                        <h5 class="panel-title">
+                            <i class="bi bi-gear-fill me-2"></i>System Info
+                        </h5>
+                        <table class="table table-borderless summary-table">
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-code-slash text-primary me-2"></i>Technology</td>
+                                    <td><span class="badge bg-primary">Spring Boot 3.2</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-database text-success me-2"></i>Database</td>
+                                    <td><span class="badge bg-success">SQLite</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-box text-info me-2"></i>Container</td>
+                                    <td><span class="badge bg-info">Docker</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-diagram-3 text-warning me-2"></i>CI/CD</td>
+                                    <td><span class="badge bg-warning text-dark">Jenkins</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-server text-secondary me-2"></i>Server</td>
+                                    <td><span class="badge bg-secondary">Apache Tomcat</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

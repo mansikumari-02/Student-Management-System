@@ -1,0 +1,56 @@
+version: '3.8'
+
+# ===============================================================
+# Docker Compose for Student Management System
+# Services:
+#   - sms-app: Spring Boot application
+# (SQLite is file-based, no separate DB container needed)
+# ===============================================================
+
+services:
+
+  # =============================================
+  # Spring Boot Application
+  # =============================================
+  sms-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student-management-system
+    image: sms-app:1.0.0
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persist SQLite database and logs outside the container
+      - sms-data:/app/data
+      - sms-logs:/app/logs
+    environment:
+      # Override application.properties values
+      - SPRING_DATASOURCE_URL=jdbc:sqlite:/app/data/sms.db
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_THYMELEAF_CACHE=true
+      - LOGGING_LEVEL_ROOT=INFO
+      - LOGGING_FILE_NAME=/app/logs/sms-application.log
+      - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - sms-network
+
+volumes:
+  sms-data:
+    name: sms_sqlite_data
+    driver: local
+  sms-logs:
+    name: sms_logs
+    driver: local
+
+networks:
+  sms-network:
+    name: sms_network
+    driver: bridge

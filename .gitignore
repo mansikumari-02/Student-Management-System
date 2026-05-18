@@ -1,0 +1,60 @@
+# Git ignore rules for Student Management System
+
+# ========================
+# Java / Maven
+# ========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/wrapper/maven-wrapper.jar
+
+# ========================
+# IDE Files
+# ========================
+.idea/
+*.iml
+*.iws
+.eclipse
+.classpath
+.project
+.settings/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ========================
+# SQLite Database
+# ========================
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# OS Files
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================
+# Docker
+# ========================
+.dockerignore
+
+# ========================
+# Environment / Secrets
+# ========================
+.env
+*.env.local
+application-prod.properties

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Add Marks — SMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="logo-text"><span class="logo-title">SMS</span><span class="logo-subtitle">Admin Panel</span></div>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a th:href="@{/dashboard}"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+        <li><a th:href="@{/students}"><i class="bi bi-people-fill"></i><span>Students</span></a></li>
+        <li><a th:href="@{/attendance}"><i class="bi bi-calendar-check-fill"></i><span>Attendance</span></a></li>
+        <li class="active"><a th:href="@{/marks}"><i class="bi bi-bar-chart-fill"></i><span>Marks</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="admin-details">
+                <span class="admin-name" sec:authentication="name">Admin</span>
+                <span class="admin-role">Administrator</span>
+            </div>
+        </div>
+        <a th:href="@{/logout}" class="logout-btn" onclick="return confirm('Logout?')"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+        <div class="topbar-right"><span class="text-muted small">Add Marks</span></div>
+    </header>
+
+    <div class="page-content">
+        <div class="container-fluid px-4 py-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/marks}">Marks</a></li>
+                    <li class="breadcrumb-item active">Add Marks</li>
+                </ol>
+            </nav>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="card-panel">
+                        <h5 class="panel-title mb-4">
+                            <i class="bi bi-plus-circle-fill me-2"></i>Add Marks Record
+                        </h5>
+
+                        <form th:action="${marksDTO.marksId != null} ? @{/marks/{id}/edit(id=${marksDTO.marksId})} : @{/marks/add}"
+                              th:object="${marksDTO}" method="post">
+
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold" for="studentId">
+                                        Student <span class="text-danger">*</span>
+                                    </label>
+                                    <select id="studentId" th:field="*{studentId}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid' : ''">
+                                        <option value="">-- Select Student --</option>
+                                        <option th:each="s : ${students}"
+                                                th:value="${s.id}"
+                                                th:text="${s.name} + ' (' + ${s.course} + ')'">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{studentId}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="subject">
+                                        Subject <span class="text-danger">*</span>
+                                    </label>
+                                    <select id="subject" th:field="*{subject}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid' : ''">
+                                        <option value="">-- Select Subject --</option>
+                                        <option th:each="sub : ${subjects}"
+                                                th:value="${sub}" th:text="${sub}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{subject}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="examType">Exam Type</label>
+                                    <select id="examType" th:field="*{examType}" class="form-select">
+                                        <option value="">-- Select Type --</option>
+                                        <option th:each="et : ${examTypes}"
+                                                th:value="${et}" th:text="${et}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="marksObtained">
+                                        Marks Obtained <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" id="marksObtained" th:field="*{marksObtained}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('marksObtained')} ? 'is-invalid' : ''"
+                                           min="0" max="100" placeholder="0–100"/>
+                                    <div class="invalid-feedback" th:errors="*{marksObtained}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="totalMarks">
+                                        Total Marks <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" id="totalMarks" th:field="*{totalMarks}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('totalMarks')} ? 'is-invalid' : ''"
+                                           min="1" max="100" placeholder="100"/>
+                                    <div class="invalid-feedback" th:errors="*{totalMarks}"></div>
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>
+                                    <span th:text="${marksDTO.marksId != null} ? 'Update Marks' : 'Save Marks'"></span>
+                                </button>
+                                <a th:href="@{/marks}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg me-2"></i>Cancel
+                                </a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

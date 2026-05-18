@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Mark Attendance — SMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="logo-text"><span class="logo-title">SMS</span><span class="logo-subtitle">Admin Panel</span></div>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a th:href="@{/dashboard}"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+        <li><a th:href="@{/students}"><i class="bi bi-people-fill"></i><span>Students</span></a></li>
+        <li class="active"><a th:href="@{/attendance}"><i class="bi bi-calendar-check-fill"></i><span>Attendance</span></a></li>
+        <li><a th:href="@{/marks}"><i class="bi bi-bar-chart-fill"></i><span>Marks</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="admin-details">
+                <span class="admin-name" sec:authentication="name">Admin</span>
+                <span class="admin-role">Administrator</span>
+            </div>
+        </div>
+        <a th:href="@{/logout}" class="logout-btn" onclick="return confirm('Logout?')"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+        <div class="topbar-right"><span class="text-muted small">Mark Attendance</span></div>
+    </header>
+
+    <div class="page-content">
+        <div class="container-fluid px-4 py-4">
+
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/attendance}">Attendance</a></li>
+                    <li class="breadcrumb-item active">Mark Attendance</li>
+                </ol>
+            </nav>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="card-panel">
+                        <h5 class="panel-title mb-4">
+                            <i class="bi bi-calendar-plus-fill me-2"></i>Mark Attendance
+                        </h5>
+
+                        <div th:if="${errorMessage}" class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span th:text="${errorMessage}"></span>
+                        </div>
+
+                        <form th:action="@{/attendance/mark}" th:object="${attendanceDTO}" method="post">
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="studentId">
+                                    Student <span class="text-danger">*</span>
+                                </label>
+                                <select id="studentId" th:field="*{studentId}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid' : ''">
+                                    <option value="">-- Select Student --</option>
+                                    <option th:each="s : ${students}"
+                                            th:value="${s.id}"
+                                            th:text="${s.name} + ' (' + ${s.course} + ')'">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{studentId}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="date">
+                                    Date <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" id="date" th:field="*{date}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('date')} ? 'is-invalid' : ''"/>
+                                <div class="invalid-feedback" th:errors="*{date}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">
+                                    Status <span class="text-danger">*</span>
+                                </label>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <div th:each="status : ${statuses}" class="form-check">
+                                        <input class="form-check-input" type="radio"
+                                               th:id="'status_' + ${status}"
+                                               th:field="*{status}"
+                                               th:value="${status}"/>
+                                        <label class="form-check-label fw-medium"
+                                               th:for="'status_' + ${status}"
+                                               th:text="${status}"></label>
+                                    </div>
+                                </div>
+                                <div class="text-danger small" th:errors="*{status}"></div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold" for="remarks">Remarks</label>
+                                <input type="text" id="remarks" th:field="*{remarks}"
+                                       class="form-control" placeholder="Optional remarks"/>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Attendance
+                                </button>
+                                <a th:href="@{/attendance}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg me-2"></i>Cancel
+                                </a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

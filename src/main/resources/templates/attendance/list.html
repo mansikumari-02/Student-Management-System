@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Attendance — SMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="logo-text"><span class="logo-title">SMS</span><span class="logo-subtitle">Admin Panel</span></div>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a th:href="@{/dashboard}"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+        <li><a th:href="@{/students}"><i class="bi bi-people-fill"></i><span>Students</span></a></li>
+        <li class="active"><a th:href="@{/attendance}"><i class="bi bi-calendar-check-fill"></i><span>Attendance</span></a></li>
+        <li><a th:href="@{/marks}"><i class="bi bi-bar-chart-fill"></i><span>Marks</span></a></li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="bi bi-person-circle"></i></div>
+            <div class="admin-details">
+                <span class="admin-name" sec:authentication="name">Admin</span>
+                <span class="admin-role">Administrator</span>
+            </div>
+        </div>
+        <a th:href="@{/logout}" class="logout-btn" onclick="return confirm('Logout?')"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+        <div class="topbar-right"><span class="text-muted small">Attendance Management</span></div>
+    </header>
+
+    <div class="page-content">
+        <div class="container-fluid px-4 py-4">
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-calendar-check-fill me-2"></i>Attendance</h1>
+                    <p class="page-subtitle">Track and manage student attendance records</p>
+                </div>
+                <a th:href="@{/attendance/mark}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus-fill me-2"></i>Mark Attendance
+                </a>
+            </div>
+
+            <div class="card-panel">
+                <div class="table-responsive">
+                    <table class="table table-hover data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="att, stat : ${attendanceList}">
+                                <td th:text="${stat.count}"></td>
+                                <td>
+                                    <a th:href="@{/attendance/student/{id}(id=${att.student.id})}"
+                                       class="text-decoration-none fw-semibold"
+                                       th:text="${att.student.name}"></a>
+                                </td>
+                                <td th:text="${#temporals.format(att.date, 'dd MMM yyyy')}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${att.status.name() == 'PRESENT'} ? 'bg-success' :
+                                                          (${att.status.name() == 'ABSENT'} ? 'bg-danger' :
+                                                          (${att.status.name() == 'LATE'} ? 'bg-warning text-dark' : 'bg-info'))"
+                                          th:text="${att.status}"></span>
+                                </td>
+                                <td th:text="${att.remarks ?: '—'}"></td>
+                                <td>
+                                    <form th:action="@{/attendance/{id}/delete(id=${att.attendanceId})}"
+                                          method="post" style="display:inline"
+                                          onsubmit="return confirm('Delete this record?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(attendanceList)}">
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                                    No attendance records yet.
+                                    <a th:href="@{/attendance/mark}">Mark first attendance</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
